@@ -1,0 +1,17 @@
+:root{--bg:#0b0b0f;--surface:#16161d;--text:#f5f5f2;--muted:#b8b8b0;--accent:#f59e0b;--border:#2a2a33}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header,footer{padding:16px 20px;border-bottom:1px solid var(--border)}
+footer{border-bottom:none;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+.brand{font-weight:700;font-size:20px}
+.brand span{color:var(--accent)}
+main{max-width:760px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:32px;line-height:1.25;margin:0 0 12px}
+h2{font-size:20px;margin:28px 0 8px}
+p{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:16px 0}
+.card p{margin:6px 0}
+.badge{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+ul{color:var(--muted);padding-left:20px}
+a{color:var(--accent)}
+@media (max-width:600px){h1{font-size:26px}main{padding:24px 16px 40px}}
