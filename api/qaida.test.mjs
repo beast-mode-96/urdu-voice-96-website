@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { QAIDA40, lookupLetter, validateWordInput, nextLetter, aiLabel } from "./qaida.mjs";
+let n=0; const eq=(a,b)=>{assert.deepEqual(a,b);n++;};
+eq(QAIDA40.length,40); eq(QAIDA40[0].name,"Alif"); eq(lookupLetter("ب").name,"Be");
+eq(lookupLetter("X"),null);
+eq(validateWordInput("اردو").ok,true);
+eq(validateWordInput("urdu").reason,"urdu_script_only");
+eq(validateWordInput("उर्दू").reason,"devanagari_not_urdu");
+eq(validateWordInput("").reason,"empty");
+eq(nextLetter([0,1]).index,2); eq(nextLetter(QAIDA40.map(x=>x.index)),null);
+eq(aiLabel(),"AI-generated voice");
+console.log(`qaida.test.mjs ${n}/${n} pass`);
