@@ -5,40 +5,204 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urdu Voice 96 — Urdu voice engine, consent-first cloning</title>
 <meta name="description" content="Urdu Voice 96 is an Urdu voice engine in development: correct Urdu pronunciation with consent-first voice cloning for children's learning.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://urdu-voice-96.sultanramzanrana.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Urdu Voice 96 — Search Urdu word pronunciation">
+<meta property="og:description" content="Search an Urdu word and check its pronunciation. Urdu Voice 96 is an Urdu voice engine in development, consent-first, built for children's learning.">
+<meta property="og:url" content="https://urdu-voice-96.sultanramzanrana.workers.dev/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Urdu Voice 96","url":"https://urdu-voice-96.sultanramzanrana.workers.dev/","inLanguage":["en","ur"],"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://urdu-voice-96.sultanramzanrana.workers.dev/?q={search_term_string}#try"},"query-input":"required name=search_term_string"}}
+</script>
+<meta name="theme-color" content="#0d1526">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<header><div class="brand">Urdu Voice <span>96</span></div></header>
-<main>
-<p><span class="badge">In development — Phase 0 listening test</span></p>
-<h1>An Urdu voice engine, with cloning that starts from consent.</h1>
-<p>Urdu Voice 96 is being built so Urdu is spoken correctly — every
-sound, from ق and خ to the retroflex ٹ ڈ ڑ — in a voice the speaker
-themselves approved. The engine decides what to say and how to
-pronounce it; the cloning layer gives it the speaker's own voice.</p>
+<a class="skip" href="#how">Skip to content</a>
+<header>
+  <div class="brand"><span class="mark">96</span> Urdu Voice <span>96</span></div>
+  <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" class="nav">
+    <a href="#home">Home</a>
+    <a href="#letters">Letters</a>
+    <a href="#how">How it works</a>
+    <a href="#rules">Rules</a>
+    <a href="#status">Status</a>
+    <a href="#listen">Listen</a>
+    <a href="#try">Search</a>
+    <a href="#app">App</a>
+  </nav>
+</header>
+<main id="home">
+<section class="hero">
+<div class="hero-text">
+<p><span class="badge">Girls voice final — about 90% ready</span></p>
+<h1>Urdu, spoken correctly.<br>In a voice you <span class="gold">approved.</span></h1>
+<div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="lead">Urdu Voice 96 is our own Urdu voice engine — every sound,
+from <span lang="ur" dir="rtl">ق</span> and <span lang="ur" dir="rtl">خ</span> to the retroflex
+<span lang="ur" dir="rtl">ٹ ڈ ڑ</span> — with consent-first cloning, built
+for children's learning first.</p>
+<p class="actions">
+  <a class="btn" href="#try">Search a word</a>
+  <a class="btn btn-ghost" href="#how">How it works</a>
+  <a class="btn btn-ghost" href="#status">Honest status</a>
+</p>
+</div>
+<div class="board" id="letters">
+<p class="board-title">The 38 Urdu letters <span lang="ur" dir="rtl">حروفِ تہجی</span></p>
+<div class="tiles" id="tiles" role="group" aria-label="Urdu letters, tap one to see its name"></div>
+<p class="board-out" aria-live="polite"><span class="board-letter" id="boardLetter" lang="ur" dir="rtl">ا</span>
+<span id="boardName">Alif — tap any letter</span></p>
+<p class="board-note">Spelling board only. Voice samples are not on this page yet.</p>
+</div>
+</section>
 
+<div class="stats">
+  <div class="stat"><strong>1,000,000</strong><span>Urdu words in the checker</span></div>
+  <div class="stat"><strong>38</strong><span>Urdu letters taught</span></div>
+  <div class="stat"><strong>90 / 80</strong><span>blind-test pass rule (%)</span></div>
+</div>
+
+<section id="how">
+<p class="kicker">How it works</p>
+<h2>Three layers, one promise</h2>
+<div class="grid">
 <div class="card">
-<h2>First use: a parent's voice for their own child</h2>
-<p>Our sub-project, Clone Voice 96, lets a parent record one short
+<div class="num">1</div>
+<h3>Urdu engine</h3>
+<p>Our own engine reads Urdu text, looks each word up in our own
+dictionary first, and prepares its correct pronunciation, timing and
+natural flow.</p>
+</div>
+<div class="card">
+<div class="num">2</div>
+<h3>Own voice</h3>
+<p>Clone Voice 96, our sub-project, lets a parent record one short
 consent phrase. Approved learning words — object names, letters and
 numbers — are then spoken in that parent's own voice for their child.</p>
 </div>
+<div class="card">
+<div class="num">3</div>
+<h3>Protection</h3>
+<p>Consent, an approved catalogue, revocation with deletion, and an
+AI label on every generated clip guard the whole system.</p>
+</div>
+</div>
+</section>
 
+<section id="try">
+<p class="kicker">Try it</p>
+<h2>Search an Urdu word</h2>
+<div class="card">
+<p>Tap a word below, or type any one Urdu word — the checker now
+searches our 1,000,000-word Urdu bank plus the 343-word learning
+catalogue. Search asks our private API — the dictionary and core
+stay on the server and are never sent to your phone. Bank words get
+a candidate pronunciation, labelled candidate, not ear-verified.
+Words outside the bank and catalogue are refused, not faked, and
+no voice is played yet.</p>
+<p class="chips" role="group" aria-label="Example words, tap to check">
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="بلی">بلی</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="گائے">گائے</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="بندر">بندر</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="سلطان">سلطان</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="کتاب">کتاب</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="محبت">محبت</button>
+<button class="chip" type="button" lang="ur" dir="rtl" data-word="زندگی">زندگی</button>
+</p>
+<form class="try-row" id="searchForm" role="search" action="./" method="get">
+<input id="tryWord" name="q" type="search" lang="ur" dir="rtl" maxlength="40"
+  placeholder="بلی" aria-label="Search one Urdu word" autocomplete="off">
+<button id="tryBtn" class="btn" type="submit">Search</button>
+</form>
+<p id="tryOut" class="try-out" aria-live="polite">Tap بلی or کتاب above, or search any Urdu word — result appears here.</p>
+</div>
+</section>
+
+<section id="listen">
+<p class="kicker">Listen</p>
+<h2>Urdu Voice — girls voice final</h2>
+<div class="card">
+<p>AI-labelled. Sultan ear verdict 2026-12-28: girls voice final, sentence correct, Urdu Voice about 90% ready. Clone Voice stays private only. Learning instruction: keep learning from verified data only; new version only after test; rollback if worse; wrong learning never corrupts the model. — own voice, consent first, not published here.</p>
+<p>Qaida 40</p>
+<p><audio controls preload="none" src="audio/ai-voice-urdu-qaida40-girls-final.mp3"></audio></p>
+<p>Sentence</p>
+<p><audio controls preload="none" src="audio/ai-voice-urdu-sentence-girls-final.mp3"></audio></p>
+<p class="actions">
+<a class="btn" href="https://teacher.msr4096.com/pilot">Open AI Teacher generator</a>
+<a class="btn btn-ghost" href="https://noor.msr4096.com/app.html">Open Noor Agent</a>
+</p>
+</div>
+</section>
+
+<section id="rules">
+<p class="kicker">Rules</p>
 <h2>Rules we build by</h2>
-<ul>
-<li>Own voice only. Nobody can clone another person's voice.</li>
-<li>Adults only as speakers. A child's voice is never cloned.</li>
-<li>Consent first, revocable in one tap, with deletion.</li>
-<li>Approved learning catalogue only — no free-text impersonation.</li>
-<li>Every generated clip is AI-labelled.</li>
+<ul class="rules">
+<li><strong>Own voice only.</strong> Nobody can clone another person's voice.</li>
+<li><strong>Adults only</strong> as speakers. A child's voice is never cloned.</li>
+<li><strong>Consent first,</strong> revocable in one tap, with deletion.</li>
+<li><strong>Approved catalogue only</strong> — no free-text impersonation.</li>
+<li><strong>AI-labelled</strong> — every generated clip, always.</li>
 </ul>
+</section>
 
+<section id="status">
+<p class="kicker">Status</p>
 <h2>Honest status</h2>
-<p>Phase 0 is a listening test: sample Urdu clips have been generated
-and are being judged by native Urdu listeners against a fixed pass
-rule. Urdu Voice 96 is not production ready and nothing is for sale
-yet. When it passes its test, this page will say so — with numbers.</p>
+<div class="card status-card">
+<ul class="checklist">
+<li class="done">Own Urdu engine, 1,000,000-word checker live on this page</li>
+<li class="done">Consent, catalogue and AI-label rules locked</li>
+<li class="done">Girls voice final (Sultan ear verdict 2026-12-28), qaida and sentence live on this page</li>
+<li class="done">Connected with AI Teacher generator and Noor Agent</li>
+<li class="doing">Clone Voice private only, not published</li>
+<li class="todo">Blind native-listener test — not run yet</li>
+<li class="todo">Production voice pipeline and Android delivery</li>
+</ul>
+<p>Words outside the 1,000,000-word bank and approved catalogue are refused, not faked.
+The blind test — at least 5 listeners, pass rule 90% word
+identification and 80% correct pronunciation — has not been run yet,
+so pronunciation is not proven. Urdu Voice 96 is not production
+ready and nothing is for sale yet. When it passes its test, this
+page will say so — with numbers.</p>
+<button id="statusBtn" class="btn" type="button" aria-expanded="false" aria-controls="statusMore">What is still missing?</button>
+<div id="statusMore" hidden>
+<p>Still to prove and build: the blind listening test, a larger
+approved catalogue, a production voice pipeline, Android delivery,
+and end-to-end consent and deletion verification with real families.</p>
+</div>
+</div>
+</section>
+<section id="app">
+<p class="kicker">App</p>
+<h2>Install Urdu Voice 96</h2>
+<div class="card">
+<p>Install this site as an app on your phone: full-screen, its own icon,
+and the letters board opens offline. Word search still needs internet,
+because the dictionary stays private on the server — nothing is faked offline.</p>
+<p class="actions"><button id="installBtn" class="btn" type="button" hidden>Install app</button>
+<a class="btn btn-ghost" href="#try">Search a word</a></p>
+<p id="installOut" class="try-out" aria-live="polite">On Android Chrome, tap Install app when it appears, or use the browser menu: Add to Home screen.</p>
+</div>
+</section>
 </main>
-<footer>Urdu Voice 96 · Clone Voice 96 is a sub-project of Urdu Voice 96 · AI-labelled voice technology</footer>
+<footer>
+<div class="brand"><span class="mark">96</span> Urdu Voice <span>96</span></div>
+<nav class="foot-nav">
+<a href="#home">Home</a><a href="#letters">Letters</a><a href="#listen">Listen</a>
+    <a href="#try">Search</a><a href="#how">How it works</a><a href="#rules">Rules</a><a href="#status">Status</a><a href="#app">App</a>
+</nav>
+<p>Clone Voice 96 is a sub-project of Urdu Voice 96 · AI-labelled voice technology · <span id="year"></span></p>
+<nav class="foot-links"><a href="features.html">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></nav></footer>
+<script src="app.js"></script>
 </body>
 </html>
