@@ -24,8 +24,12 @@ const BANK_ATTRIBUTION = "Word spelling attested in the 1,000,000-word " +
 // 2026-12-22). The API and core stay private: API responses keep
 // noindex and the same-origin gate below.
 const SECURITY_HEADERS = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "content-security-policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   "x-content-type-options": "nosniff",
-  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "cache-control": "public, max-age=300",
 };
 const API_HEADERS = Object.assign({}, SECURITY_HEADERS, {
@@ -233,6 +237,9 @@ async function bankHas(word) {
 
 // Protect96 entrypoint wiring: sealed-envelope validation inlined
 // exact-shape from msr-4096/backend96/protect96.mjs (canonical;
+// this is the ONE sealed-record schema: api/client.mjs validates the
+// identical shape, proven by api/sealed-fixtures.mjs +
+// api/test_sealed_compat.mjs running every fixture through both;
 // adapter contract in protect96-wiring.mjs beside this template,
 // which the Worker bundle cannot import: it reads the registry via
 // node:fs). The server validates shape only, stores nothing, and

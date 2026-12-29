@@ -29,18 +29,42 @@ const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,63}$/;
 const ID_RE = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const REF_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{1,127}$/;
 const B64URL_RE = /^[A-Za-z0-9_-]+$/;
-const HEX64_RE = /^[0-9a-f]{64}$/;
 const FORBIDDEN = ["plaintext","content","photo","file","voice","message","password","passphrase","private_key","privateKey","share","shares","key","secret","token_value","filename","title","email","phone"];
 export const SIZE_BUCKETS = Object.freeze([1024,4096,16384,65536,262144]);
-export const SUITES = Object.freeze(["96-SYM-1","96-SIG-H1","96-KEM-H1","96-AUTH-H1"]);
+// Canonical sealed-record schema: the exact-shape record the public
+// worker template validates (worker.template.js, /api96/sealed/validate).
+// One schema for client and worker; shared fixtures and compatibility
+// tests live in sealed-fixtures.mjs / test_sealed_compat.mjs beside
+// this file. The earlier client-only shape (ref / wrapped_key / nonce,
+// four suites) was never accepted by the worker and is refused now.
+export const SUITES = Object.freeze(["96-NEON-1"]);
+export const SEALED_FIELDS = Object.freeze(["record_id","account_ref",
+  "product","suite_id","epoch","size_bucket","ciphertext",
+  "wrapped_dek_owner","wrapped_dek_recovery","version","created_minute"]);
 
 function cleanUsername(v) {
   const u = String(v || "").trim().toLowerCase().replace(/\s+/g, "");
   if (!USERNAME_RE.test(u)) throw new PublicClientError("bad_username");
   return u;
 }
-function refuseForbidden(obj) {
-  for (const k of Object.keys(obj || {})) if (FORBIDDEN.includes(k)) throw new PublicClientError("forbidden_field_" + k);
+// Recursive: a secret-bearing field is refused at any depth, inside
+// nested objects and arrays, not only at the top level. Cycle-safe
+// and depth-capped; anything deeper fails closed.
+function refuseForbidden(value, seen = new WeakSet(), depth = 0) {
+  if (!value || typeof value !== "object") return;
+  if (depth > 32) throw new PublicClientError("forbidden_field_too_deep");
+  if (seen.has(value)) return;
+  seen.add(value);
+  for (const k of Object.keys(value)) {
+    if (FORBIDDEN.includes(k.toLowerCase()))
+      throw new PublicClientError("forbidden_field_" + k);
+    refuseForbidden(value[k], seen, depth + 1);
+  }
+}
+function b64urlLength(s) {
+  if (typeof s !== "string" || !B64URL_RE.test(s) || s.length % 4 === 1)
+    return -1;
+  return Math.floor((s.length * 3) / 4);
 }
 
 // One-login descriptor: this product never creates its own signup or password.
@@ -61,22 +85,41 @@ export function freshApprovalDescriptor({ username, action, target } = {}) {
     singleUse: true, grantsApproval: false, productionReady: false });
 }
 
-// Sealed-envelope validator: ciphertext-only envelope sealed on the
-// customer device. Any readable or secret-bearing field is refused.
+// Sealed-envelope validator: exact canonical sealed record, identical
+// acceptance to the worker validator. Extra or missing fields, any
+// readable or secret-bearing field at any depth, and any length
+// mismatch are refused. Ciphertext length is bound to the size
+// bucket; wrapped keys have one exact length; recovery may be null.
 export function validateSealedEnvelope(env) {
   if (!env || typeof env !== "object" || Array.isArray(env)) throw new PublicClientError("bad_envelope");
   refuseForbidden(env);
+  for (const k of Object.keys(env))
+    if (!SEALED_FIELDS.includes(k)) throw new PublicClientError("bad_field_" + k);
+  for (const k of SEALED_FIELDS)
+    if (!(k in env)) throw new PublicClientError("missing_field_" + k);
   if (env.product !== PRODUCT.id) throw new PublicClientError("bad_product");
-  if (env.version !== 1) throw new PublicClientError("bad_envelope_version");
-  if (!REF_RE.test(String(env.ref || ""))) throw new PublicClientError("bad_ref");
   if (!SUITES.includes(env.suite_id)) throw new PublicClientError("bad_suite");
-  for (const f of ["ciphertext","wrapped_key","nonce"]) {
-    if (typeof env[f] !== "string" || !B64URL_RE.test(env[f]) || env[f].length < 16) throw new PublicClientError("bad_" + f);
-  }
-  if (!SIZE_BUCKETS.includes(env.size_bucket)) throw new PublicClientError("bad_size_bucket");
+  if (env.version !== 1) throw new PublicClientError("bad_envelope_version");
   if (!Number.isInteger(env.epoch) || env.epoch < 1) throw new PublicClientError("bad_epoch");
-  if (env.digest !== undefined && !HEX64_RE.test(String(env.digest))) throw new PublicClientError("bad_digest");
-  return Object.freeze({ ok: true, product: env.product, ref: env.ref, suite_id: env.suite_id, size_bucket: env.size_bucket, epoch: env.epoch });
+  if (!SIZE_BUCKETS.includes(env.size_bucket)) throw new PublicClientError("bad_size_bucket");
+  if (typeof env.record_id !== "string" ||
+      !/^[A-Za-z0-9_-]{16,64}$/.test(env.record_id))
+    throw new PublicClientError("bad_record_id");
+  if (typeof env.account_ref !== "string" ||
+      !/^[A-Za-z0-9_-]{16,128}$/.test(env.account_ref))
+    throw new PublicClientError("bad_account_ref");
+  if (b64urlLength(env.ciphertext) !== 12 + 16 + env.size_bucket)
+    throw new PublicClientError("bad_ciphertext");
+  if (b64urlLength(env.wrapped_dek_owner) !== 12 + 16 + 32)
+    throw new PublicClientError("bad_wrapped_dek_owner");
+  if (env.wrapped_dek_recovery !== null &&
+      b64urlLength(env.wrapped_dek_recovery) !== 12 + 16 + 32)
+    throw new PublicClientError("bad_wrapped_dek_recovery");
+  if (!Number.isInteger(env.created_minute) || env.created_minute < 0)
+    throw new PublicClientError("bad_created_minute");
+  return Object.freeze({ ok: true, product: env.product,
+    record_id: env.record_id, suite_id: env.suite_id,
+    size_bucket: env.size_bucket, epoch: env.epoch });
 }
 
 // Self-check: reads the live 96 health endpoint and reports honestly.
