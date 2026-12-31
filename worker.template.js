@@ -25,7 +25,7 @@ const BANK_ATTRIBUTION = "Word spelling attested in the 1,000,000-word " +
 // noindex and the same-origin gate below.
 const SECURITY_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains",
-  "content-security-policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'",
   "x-content-type-options": "nosniff",
   "x-frame-options": "DENY",
   "referrer-policy": "no-referrer",
@@ -47,16 +47,30 @@ function json(body, status) {
   });
 }
 
-// Private API gate: same-origin browser calls from this site, or a
-// caller presenting the private token (env.PRIVATE_API_TOKEN, set as a
-// Worker secret, never in code). No CORS: other sites cannot call it.
-function apiAllowed(request, env) {
-  const token = request.headers.get("x-96-key");
-  if (env && env.PRIVATE_API_TOKEN && token &&
-      token === env.PRIVATE_API_TOKEN) return true;
-  const origin = request.headers.get("origin");
-  const url = new URL(request.url);
-  return !!origin && origin === url.origin;
+// Private voice operations require a server credential; public word lookup is a separate rate-limited route.
+async function privateApiAllowed(request,env) {
+  const token=request.headers.get("x-96-key");
+  if(typeof env?.PRIVATE_API_TOKEN!=="string"||env.PRIVATE_API_TOKEN.length<32||!token||token.length>512)return false;
+  const digest=async x=>new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)));
+  const [a,b]=await Promise.all([digest(token),digest(env.PRIVATE_API_TOKEN)]);let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
+}
+const PUBLIC_RATE=new Map();
+async function publicLookupAllowed(request,env,url){
+  const origin=request.headers.get("origin");
+  if(origin!==url.origin&&!await privateApiAllowed(request,env))return false;
+  const now=Date.now(),raw=request.headers.get("cf-connecting-ip")||"unknown";
+  const k=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw))),b=>b.toString(16).padStart(2,"0")).join("");
+  for(const [key,item] of PUBLIC_RATE)if(item.until<=now)PUBLIC_RATE.delete(key);
+  if(!PUBLIC_RATE.has(k)&&PUBLIC_RATE.size>=4096)return false;
+  const item=PUBLIC_RATE.get(k)||{until:now+60000,n:0};if(item.n>=30)return false;item.n++;PUBLIC_RATE.set(k,item);return true;
+}
+async function readJson(request,limit){
+  if(Number(request.headers.get("content-length")||0)>limit)return {error:413};
+  if(!request.body)return {error:400};
+  const reader=request.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});let size=0,text="";
+  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();return {error:413}}text+=decoder.decode(value,{stream:true})}text+=decoder.decode();
+    const body=JSON.parse(text);if(!body||typeof body!=="object"||Array.isArray(body))return {error:400};return {body};
+  }catch{try{await reader.cancel()}catch{}return {error:400}}finally{reader.releaseLock()}
 }
 
 function normalize(word) {
@@ -282,43 +296,29 @@ function validateSealedEnvelope96(row) {
 async function handleProtect96(request, env, url) {
   if (request.method !== "POST")
     return json({ error: "method_not_allowed" }, 405);
-  let body = null;
-  try { body = await request.json(); } catch (e) { body = null; }
+  const parsed=await readJson(request,url.pathname==="/api96/sealed/validate"?400000:4096);
+  if(parsed.error)return json({error:parsed.error===413?"request_too_large":"bad_json"},parsed.error);
+  const body=parsed.body;
   if (url.pathname === "/api96/sealed/validate") {
     return validateSealedEnvelope96(body && body.envelope)
       ? json({ ok: true, product: "urdu-voice-96", stored: false })
       : json({ error: "That item cannot be accepted" }, 400);
   }
-  // /api96/approval/check: fresh approval for enrol/revoke/delete/
-  // export. Fail-closed until the private build bundles a verifier
-  // and Sultan sets APPROVAL_SECRET through secure entry.
-  if (!env || !env.APPROVAL_SECRET || !body ||
-      !APPROVAL96_ACTIONS.includes(body.action) ||
-      typeof body.approval_token !== "string")
-    return json({ error: "That did not confirm. Nothing was changed." }, 403);
-  const mod = await import(
-    "../../msr-4096/approval-endpoint/approval.js").catch(() => null);
-  if (!mod || !mod.verifyAppApprovalToken)
-    return json({ error: "That did not confirm. Nothing was changed." }, 403);
-  const payload = await mod.verifyAppApprovalToken(env.APPROVAL_SECRET,
-    body.approval_token, { app: "urdu-voice-96", action: body.action,
-      digest: body.digest, approver: body.approver });
-  return payload ? json({ ok: true })
-    : json({ error: "That did not confirm. Nothing was changed." }, 403);
+  // There is no product-side atomic consumer or voice execution runtime.
+  // A syntactically valid approval must never be represented as authorizing
+  // enrolment, export or deletion while those controls are absent.
+  return json({ok:false,error:"Voice action service not enabled",action_executed:false},503);
 }
 
 async function handleApi(request, env, url) {
-  if (!apiAllowed(request, env)) {
-    return json({ error: "private_api", detail:
-      "This API is private to the Urdu Voice 96 site." }, 403);
-  }
-  if (url.pathname === "/api96/sealed/validate" ||
-      url.pathname === "/api96/approval/check") {
-    return handleProtect96(request, env, url);
+  if (url.pathname.startsWith("/api96/")) {
+    if(!await privateApiAllowed(request,env))return json({error:"private_api"},403);
+    if(url.pathname==="/api96/sealed/validate"||url.pathname==="/api96/approval/check")return handleProtect96(request,env,url);
+    return json({error:"not_found"},404);
   }
   if (url.pathname === "/api/health" && request.method === "GET") {
     return json({
-      service: "urdu-voice-96-private-api",
+      service: "urdu-voice-96-candidate-checker",
       dictionary_words: TOTAL_WORDS,
       bank_words: BANK_COUNT,
       catalogue_words: 343,
@@ -327,7 +327,7 @@ async function handleApi(request, env, url) {
       blind_gate_90_80: "not run",
       production_ready: false,
       girls_voice: "final_sultan_ear_2026-12-28",
-      urdu_voice_ready_percent_sultan: 90,
+      subjective_listening_feedback_only: true,
       clone_voice: "private_only_not_published",
       generator: "https://teacher.msr4096.com/pilot",
       noor_agent: "https://noor.msr4096.com/app.html",
@@ -337,22 +337,25 @@ async function handleApi(request, env, url) {
     if (request.method !== "POST") {
       return json({ error: "method_not_allowed" }, 405);
     }
-    let body;
-    try { body = await request.json(); }
-    catch (e) { return json({ error: "bad_json" }, 400); }
-    const raw = typeof body.word === "string" ? body.word : "";
-    const word = normalize(raw);
-    if (!word || Array.from(word).length > 40) {
-      return json({ error: "one_word_only",
-        detail: "Send one catalogue word or phrase, maximum 40 characters." }, 400);
-    }
-    const plain = plainWord(word);
-    let hit = PRONUNCIATION[word] || PRONUNCIATION[plain];
-    if (!hit && plain && await bankHas(plain)) {
-      const ipa = g2pWord(plain);
-      hit = {ipa: ipa, symbols: upsSymbols(ipa),
-        tier: "bank_1m_candidate", english: "",
-        attribution: BANK_ATTRIBUTION};
+    if (!await publicLookupAllowed(request,env,url))return json({error:"lookup_not_allowed_or_rate_limited"},429);
+    const parsed=await readJson(request,512);
+    if(parsed.error)return json({error:parsed.error===413?"request_too_large":"bad_json"},parsed.error);
+    const body=parsed.body;
+    if(Object.keys(body).join(",")!=="word"||typeof body.word!=="string")return json({error:"one_word_only"},400);
+    const raw=body.word;
+    const word=normalize(raw);
+    if(!word||Array.from(word).length>40||!/^[\u0621-\u063a\u0641-\u064a\u064b-\u0652\u0670\u0679\u067e\u0686\u0688\u0691\u0698\u06a9\u06af\u06ba\u06be\u06c1\u06cc\u06d2\u06d3 ]+$/u.test(word)||!/[\p{L}]/u.test(word))
+      return json({error:"one_word_only",detail:"Send a short Urdu word or phrase. Do not enter private information."},400);
+    const plain=plainWord(word),marked=plain!==word;
+    if(plain==="قسم"&&!marked)return json({word,in_dictionary:true,tier:"ambiguous_unresolved",audio_route:"refused_no_unit",note:"Add vowel marks: قَسَم / قِسْم. No pronunciation candidate was selected.",native_ear_verified:false,production_ready:false,ai_label_required:true,human_voice_claim:false});
+    let hit=Object.hasOwn(PRONUNCIATION,word)?PRONUNCIATION[word]:null;
+    if(!hit&&plain==="قسم"&&marked&&(word===normalize("قَسَم")||word===normalize("قِسْم"))){
+      const ipa=word===normalize("قَسَم")?"qəsəm":"qɪsm";
+      hit={ipa,symbols:upsSymbols(ipa),tier:"candidate",english:""};
+    }else if(!hit&&plain&&Object.hasOwn(PRONUNCIATION,plain)&&!marked)hit=PRONUNCIATION[plain];
+    if(!hit&&plain&&((marked&&Object.hasOwn(PRONUNCIATION,plain))||await bankHas(plain))){
+      const ipa=g2pWord(marked?word:plain);
+      hit={ipa,symbols:upsSymbols(ipa),tier:"bank_1m_candidate",english:"",attribution:BANK_ATTRIBUTION};
     }
     if (!hit) {
       // Unseen word: refused, not faked.
@@ -389,7 +392,7 @@ async function handleApi(request, env, url) {
         ? "Candidate pronunciation, not ear-verified yet. " +
           "Audio is not served yet; no fake voice."
         : "Pronunciation from the private dictionary via the " +
-          "private API. Audio is not served yet; no fake voice.",
+          "word checker. Audio is not served yet; no fake voice.",
       native_ear_verified: false,
       blind_gate_90_80: "not run",
       production_ready: false,
@@ -406,7 +409,8 @@ export default {
       return handleApi(request, env, url);
     }
     const path = url.pathname === "/index.html" ? "/" : url.pathname;
-    const asset = ASSETS[path];
+    if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:SECURITY_HEADERS});
+    const asset = Object.hasOwn(ASSETS,path)?ASSETS[path]:null;
     if (!asset) {
       return new Response("Not found", {
         status: 404, headers: SECURITY_HEADERS });

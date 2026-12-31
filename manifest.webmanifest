@@ -1,0 +1,10 @@
+{
+  "name": "Urdu Voice 96",
+  "short_name": "Urdu Voice 96",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#142a48",
+  "icons": []
+}
