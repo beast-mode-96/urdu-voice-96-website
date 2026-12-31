@@ -17,7 +17,7 @@ export function validateWordInput(word) {
   if (!s) return { ok: false, reason: "empty" };
   if ([...s].length > 40) return { ok: false, reason: "too_long" };
   if (/[\u0900-\u097F]/.test(s)) return { ok: false, reason: "devanagari_not_urdu" };
-  if (!/^[\u0600-\u06FF\u0750-\u077F\s]+$/.test(s)) return { ok: false, reason: "urdu_script_only" };
+  if (!/^[\u0600-\u06FF\u0750-\u077F\s]*[^\u0600-\u06FF\u0750-\u077F\s]+[\u0600-\u06FF\u0750-\u077F\s]*$/.test(s)) return { ok: false, reason: "urdu_script_only" };
   return { ok: true, word: s };
 }
 export function nextLetter(completedIndexes = []) {
