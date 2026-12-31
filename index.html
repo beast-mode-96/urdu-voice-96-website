@@ -104,7 +104,7 @@ AI label on every generated clip guard the whole system.</p>
 <div class="card">
 <p>Tap a word below, or type any one Urdu word — the checker now
 searches our 1,000,000-word Urdu bank plus the 343-word learning
-catalogue. Search asks our private API — the dictionary and core
+catalogue. Search uses our public word checker — the complete dictionary and core
 stay on the server and are never sent to your phone. Bank words get
 a candidate pronunciation, labelled candidate, not ear-verified.
 Words outside the bank and catalogue are refused, not faked, and
@@ -118,12 +118,12 @@ no voice is played yet.</p>
 <button class="chip" type="button" lang="ur" dir="rtl" data-word="محبت">محبت</button>
 <button class="chip" type="button" lang="ur" dir="rtl" data-word="زندگی">زندگی</button>
 </p>
-<form class="try-row" id="searchForm" role="search" action="./" method="get">
-<input id="tryWord" name="q" type="search" lang="ur" dir="rtl" maxlength="40"
+<form class="try-row" id="searchForm" role="search" action="./" method="post">
+<input id="tryWord" type="search" lang="ur" dir="rtl" maxlength="40"
   placeholder="بلی" aria-label="Search one Urdu word" autocomplete="off">
 <button id="tryBtn" class="btn" type="submit">Search</button>
 </form>
-<p id="tryOut" class="try-out" aria-live="polite">Tap بلی or کتاب above, or search any Urdu word — result appears here.</p>
+<p>For pronunciation only. Do not enter private names, passwords, or confidential text. Words are processed by our checker; no voice recording is requested.</p><p id="tryOut" class="try-out" aria-live="polite">Tap بلی or کتاب above, or search any Urdu word — result appears here.</p>
 </div>
 </section>
 
@@ -131,7 +131,7 @@ no voice is played yet.</p>
 <p class="kicker">Listen</p>
 <h2>Urdu Voice — girls voice final</h2>
 <div class="card">
-<p>AI-labelled. Sultan ear verdict 2026-12-28: girls voice final, sentence correct, Urdu Voice about 90% ready. Clone Voice stays private only. Learning instruction: keep learning from verified data only; new version only after test; rollback if worse; wrong learning never corrupts the model. — own voice, consent first, not published here.</p>
+<p>AI-labelled. Sultan ear verdict 2026-12-28: girls voice final, sentence correct, This was subjective listening feedback, not a production-readiness percentage. Clone Voice stays private only. Learning instruction: keep learning from verified data only; new version only after test; rollback if worse; wrong learning never corrupts the model. — own voice, consent first, not published here.</p>
 <p>Qaida 40</p>
 <p><audio controls preload="none" src="audio/ai-voice-urdu-qaida40-girls-final.mp3"></audio></p>
 <p>Sentence</p>
@@ -188,7 +188,7 @@ and end-to-end consent and deletion verification with real families.</p>
 <div class="card">
 <p>Install this site as an app on your phone: full-screen, its own icon,
 and the letters board opens offline. Word search still needs internet,
-because the dictionary stays private on the server — nothing is faked offline.</p>
+because the full dictionary stays on the server — nothing is faked offline.</p>
 <p class="actions"><button id="installBtn" class="btn" type="button" hidden>Install app</button>
 <a class="btn btn-ghost" href="#try">Search a word</a></p>
 <p id="installOut" class="try-out" aria-live="polite">On Android Chrome, tap Install app when it appears, or use the browser menu: Add to Home screen.</p>

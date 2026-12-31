@@ -31,13 +31,14 @@ const worker = (await import(file)).default;
 const clientAccepts = (env) => {
   try { validateSealedEnvelope(env); return true; } catch { return false; }
 };
+const token='synthetic-'+'a'.repeat(32);
 const workerAccepts = async (env) => {
   const res = await worker.fetch(new Request(
     "https://urdu-voice-96.example/api96/sealed/validate",
     { method: "POST",
       headers: { origin: "https://urdu-voice-96.example",
-        "content-type": "application/json" },
-      body: JSON.stringify({ envelope: env }) }), {});
+        "content-type": "application/json", "x-96-key":token },
+      body: JSON.stringify({ envelope: env }) }), {PRIVATE_API_TOKEN:token});
   return res.status === 200;
 };
 
